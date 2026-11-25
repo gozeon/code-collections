@@ -1,0 +1,9 @@
+{
+	"AppSettings": {
+		"WatchDir": "",
+		"WorkDir": "D:\\iptvbuddy\\media\\files\\tasks",
+		"OutDir": "D:\\iptvbuddy\\media\\files\\output",
+		"FfmpegDir": "G:\\llama\\ffmpeg-9.0.2-full_build\\ffmpeg-9.0.2-full_build\\bin",
+		"FunasrCmd": "G:\\llama\\funasr-llamacpp-windows-x64-avx2\\llama-funasr-sensevoice.exe"
+	}
+}
