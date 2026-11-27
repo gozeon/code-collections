@@ -6,8 +6,13 @@ find_package(imgui CONFIG REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 find_package(reproc++ CONFIG REQUIRED)
+find_package(spdlog CONFIG REQUIRED)
 
-add_executable(main WIN32 src/main.cpp)
+if(CMAKE_BUILD_TYPE STREQUAL "Release")
+    add_executable(main WIN32 src/main.cpp)
+else()
+    add_executable(main src/main.cpp)
+endif()
 
 target_link_libraries(main PRIVATE
     imgui::imgui
@@ -15,6 +20,7 @@ target_link_libraries(main PRIVATE
     nlohmann_json::nlohmann_json
     opengl32
 	reproc++
+	spdlog::spdlog
 )
 
 set_target_properties(main PROPERTIES

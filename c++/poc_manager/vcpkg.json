@@ -9,6 +9,7 @@
       ]
     },
     "nlohmann-json",
-    "reproc"
+    "reproc",
+    "spdlog"
   ]
 }

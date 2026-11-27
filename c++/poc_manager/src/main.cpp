@@ -7,6 +7,8 @@
 #include <GLFW/glfw3.h>
 #include <nlohmann/json.hpp>
 #include <reproc++/reproc.hpp>
+#include <spdlog/spdlog.h>
+#include <spdlog/sinks/rotating_file_sink.h>
 
 #include <atomic>
 #include <cstring>
@@ -51,9 +53,11 @@ std::string ensureUtf8(const std::string &raw)
 
 struct ServiceItem
 {
+	int id;
 	std::string name;
 	std::string workDir;
 	std::string command;
+
 	bool autoStart = false;
 
 	std::atomic<bool> running{false};
@@ -65,16 +69,48 @@ struct ServiceItem
 	std::deque<std::string> logs;
 	bool scrollToBottom = true;
 
+	std::shared_ptr<spdlog::logger> fileLogger;
+	void initLoggerIfNeeded()
+	{
+		if (fileLogger)
+			return;
+		std::filesystem::create_directories("logs");
+
+		std::string logId = std::to_string(id);
+
+		// 将 UTF-8 路径转为系统原生编码（Windows 下为 GBK，Linux/macOS 下为 UTF-8）
+		std::string logPath = "logs/" + logId + ".log";
+
+		// 检查 spdlog 全局注册表是否已存在同名 logger（防止重启服务时重复创建抛出异常）
+		fileLogger = spdlog::get(logId);
+		if (!fileLogger)
+		{
+			// 单文件最大 5MB，最多保留 3 个滚动文件
+			fileLogger = spdlog::rotating_logger_mt(logId, logPath, 1024 * 1024 * 5, 3);
+			// 只输出纯文本（因为子进程本身通常已经带时间戳了；如果想加时间戳可改为 "[%Y-%m-%d %H:%M:%S] %v"）
+			fileLogger->set_pattern("%v");
+			// 遇到日志立即刷新到磁盘（或改为 spdlog::level::err 仅报错时强刷，性能更好）
+			fileLogger->flush_on(spdlog::level::info);
+		}
+	}
 	void appendLog(const std::string &line)
 	{
 		std::string cleanLine = ensureUtf8(line);
-		std::lock_guard<std::mutex> lock(logMutex);
-		logs.push_back(std::move(cleanLine));
-		if (logs.size() > 3000)
+		initLoggerIfNeeded();
+		if (fileLogger)
 		{
-			logs.pop_front();
+			fileLogger->info("{}", cleanLine);
 		}
-		scrollToBottom = true;
+
+		{
+			std::lock_guard<std::mutex> lock(logMutex);
+			logs.push_back(std::move(cleanLine));
+			if (logs.size() > 3000)
+			{
+				logs.pop_front();
+			}
+			scrollToBottom = true;
+		}
 	}
 
 	void clearLogs()
@@ -241,6 +277,8 @@ void saveServices(const fs::path &configPath, const std::vector<std::unique_ptr<
 	out << j.dump(2);
 }
 
+// 配置的自增id
+int nextId_ = 1;
 std::vector<std::unique_ptr<ServiceItem>> loadServices(const fs::path &configPath)
 {
 	std::vector<std::unique_ptr<ServiceItem>> list;
@@ -267,9 +305,13 @@ std::vector<std::unique_ptr<ServiceItem>> loadServices(const fs::path &configPat
 	{
 		json j;
 		in >> j;
+
+		nextId_ = 1;
+
 		for (const auto &item : j)
 		{
 			auto svc = std::make_unique<ServiceItem>();
+			svc->id = nextId_++;
 			svc->name = item.value("name", "未命名服务");
 			svc->workDir = item.value("workDir", ".");
 			svc->command = item.value("command", "");
@@ -571,6 +613,7 @@ int main()
 				if (editingIndex == -1)
 				{
 					auto svc = std::make_unique<ServiceItem>();
+					svc->id = nextId_++;
 					svc->name = editName;
 					svc->workDir = editDir;
 					svc->command = editCmd;
