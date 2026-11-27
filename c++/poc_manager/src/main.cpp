@@ -18,6 +18,8 @@
 #include <string>
 #include <thread>
 #include <vector>
+#include <array>
+#include <map>
 
 namespace fs = std::filesystem;
 using json = nlohmann::json;
@@ -186,7 +188,7 @@ void startService(ServiceItem &svc)
 
 	svc.logThread = std::jthread([&svc]()
 								 {
-		 std::array<uint8_t, 256> buffer;
+		std::array<uint8_t, 256> buffer;
         std::string lineBuf;
 
         while (true)
