@@ -1,0 +1,8 @@
+[
+  {
+    "autoStart": true,
+    "command": "cmd /c ping 127.0.0.1 -n 6",
+    "name": "1. 本地网络连通测试 (Ping)",
+    "workDir": "."
+  }
+]
