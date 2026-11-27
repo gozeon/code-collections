@@ -5,6 +5,7 @@ project(main)
 find_package(imgui CONFIG REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
+find_package(reproc++ CONFIG REQUIRED)
 
 add_executable(main WIN32 src/main.cpp)
 
@@ -13,6 +14,7 @@ target_link_libraries(main PRIVATE
     glfw
     nlohmann_json::nlohmann_json
     opengl32
+	reproc++
 )
 
 set_target_properties(main PROPERTIES
