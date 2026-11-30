@@ -1,0 +1,18 @@
+{
+  "dependencies": [
+    "efsw",
+    "glfw3",
+    {
+      "name": "imgui",
+      "features": [
+        "glfw-binding",
+        "opengl3-binding"
+      ]
+    },
+    "lua",
+    "reproc",
+    "sol2",
+    "spdlog",
+    "nativefiledialog-extended"
+  ]
+}
