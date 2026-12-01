@@ -4,7 +4,6 @@ project(main)
 
 find_package(imgui CONFIG REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
-find_package(reproc++ CONFIG REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
 find_package(unofficial-lua CONFIG REQUIRED)
 find_package(sol2 CONFIG REQUIRED)
@@ -12,16 +11,15 @@ find_package(efsw CONFIG REQUIRED)
 find_package(nfd CONFIG REQUIRED)
 
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
-    add_executable(main WIN32 src/main.cpp)
+    add_executable(main WIN32 src/main.cpp src/SimpleProcess.hpp)
 else()
-    add_executable(main src/main.cpp)
+    add_executable(main src/main.cpp src/SimpleProcess.hpp )
 endif()
 
 target_link_libraries(main PRIVATE
     imgui::imgui
     glfw
     opengl32
-	reproc++
 	spdlog::spdlog
     sol2::sol2
     unofficial::lua::lua

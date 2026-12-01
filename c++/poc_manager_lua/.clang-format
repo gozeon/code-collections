@@ -1,0 +1,18 @@
+BasedOnStyle: Google
+
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 100
+
+PointerAlignment: Left
+
+AllowShortLambdasOnASingleLine: Inline
+LambdaBodyIndentation: OuterScope
+
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AlwaysBreakAfterReturnType: None
+
+SortIncludes: CaseSensitive
+NamespaceIndentation: None
